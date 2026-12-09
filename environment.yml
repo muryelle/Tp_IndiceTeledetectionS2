@@ -1,0 +1,24 @@
+name: tp2-sentinel2-indices
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.10
+  - numpy
+  - pandas
+  - matplotlib
+  - scipy
+  - rasterio
+  - geopandas
+  - shapely
+  - pyproj
+  - pystac-client
+  - planetary-computer
+  - xarray
+  - dask
+  - pyyaml
+  - requests
+  - jupyterlab
+  - ipykernel
+  - nbformat
+  - nbclient
+  - pytest

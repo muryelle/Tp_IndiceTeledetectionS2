@@ -1,0 +1,102 @@
+# =============================================================================
+# Configuration centralisée — TP2 : Les indices de télédétection avec Sentinel-2
+# =============================================================================
+# Modifier ce fichier permet d'adapter le pipeline sans éditer le code Python.
+
+study_area:
+  commune_name: "Rennes"
+  country: "France"             # Ex. "France", "Bénin", "Sénégal", "Maroc", "Canada"...
+  code_insee: "35238"           # Utilisé uniquement en France (mettre null hors France)
+  target_crs: "AUTO"            # "AUTO" -> EPSG:2154 en France métropolitaine, UTM local ailleurs (ex. EPSG:32631 au Bénin)
+  wgs84_crs: "EPSG:4326"
+  target_resolution_m: 10.0     # Grille cible harmonisée à 10 m
+  download_buffer_m: 1500.0     # Tampon autour de l'emprise pour éviter les effets de bord
+
+paths:
+  data_dir: "data"
+  vector_dir: "data/vector"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  outputs_dir: "outputs"
+  geotiff_dir: "outputs/indices_geotiff"
+  figures_dir: "outputs/figures"
+  stats_dir: "outputs/stats"
+
+stac:
+  url: "https://planetarycomputer.microsoft.com/api/stac/v1"
+  collection: "sentinel-2-l2a"
+  max_cloud_cover_pct: 10.0
+  season_mode: "AUTO"           # "AUTO" : été en zone tempérée (06-01/08-31), saison sèche sous les tropiques (11-01/03-31)
+  summer_start_mm_dd: "06-01"
+  summer_end_mm_dd: "08-31"
+  summer_fallback_end_mm_dd: "09-30"
+  min_coverage_ratio: 0.99
+
+sentinel2:
+  required_bands: ["B02", "B03", "B04", "B05", "B08", "B11", "B12"]
+  bands:
+    B02: { name: "Blue (Bleu)", wavelength_nm: 490, bandwidth_nm: 65, resolution_m: 10 }
+    B03: { name: "Green (Vert)", wavelength_nm: 560, bandwidth_nm: 35, resolution_m: 10 }
+    B04: { name: "Red (Rouge)", wavelength_nm: 665, bandwidth_nm: 30, resolution_m: 10 }
+    B05: { name: "Red Edge 1", wavelength_nm: 705, bandwidth_nm: 15, resolution_m: 20 }
+    B08: { name: "NIR (Proche Infrarouge)", wavelength_nm: 842, bandwidth_nm: 115, resolution_m: 10 }
+    B11: { name: "SWIR 1 (Infrarouge Ondes Courtes 1)", wavelength_nm: 1610, bandwidth_nm: 90, resolution_m: 20 }
+    B12: { name: "SWIR 2 (Infrarouge Ondes Courtes 2)", wavelength_nm: 2190, bandwidth_nm: 180, resolution_m: 20 }
+
+indices:
+  savi_L: 0.5
+  evi_gain: 2.5
+  evi_c1: 6.0
+  evi_c2: 7.5
+  evi_L: 1.0
+  bai_red_ref: 0.1
+  bai_nir_ref: 0.06
+  satvi_L: 0.5
+  classification_thresholds:
+    water_ndwi_min: 0.05
+    water_ndvi_max: 0.05
+    dense_veg_ndvi_min: 0.60
+    moderate_veg_ndvi_min: 0.30
+
+performance:
+  use_dask_chunking: false      # Passer à true (ou --chunked) pour de vastes emprises régionales
+  chunk_size_px: 512            # Taille de tuile Dask/xarray en pixels
+
+logging:
+  level: "WARNING"              # DEBUG, INFO, WARNING, ERROR
+  log_file: null                # Ex. "outputs/pipeline.log" pour journaliser dans un fichier
+
+# Sites de référence territoriale par défaut pour Rennes (détection automatique pour toute autre zone)
+territorial_sites_rennes:
+  "Centre urbain (République / Historique)":
+    short_label: "Centre urbain"
+    category: "Urbain dense"
+    lon: -1.6789
+    lat: 48.1098
+    buffer_m: 300
+    color: "#d62728"
+    description: "Hypercentre minéral de Rennes (bâti dense, voirie, place de la République)."
+  "Zone agricole (Plaine de la Prévalaye)":
+    short_label: "Zone agricole"
+    category: "Agricole"
+    lon: -1.7275
+    lat: 48.0970
+    buffer_m: 300
+    color: "#ff7f0e"
+    description: "Espaces agricoles et prairies périurbaines à l'ouest de Rennes (secteur Prévalaye)."
+  "Zone forestière (Parc / Bois des Gayeulles)":
+    short_label: "Zone forestière"
+    category: "Forêt / Boisement"
+    lon: -1.6465
+    lat: 48.1338
+    buffer_m: 250
+    color: "#2ca02c"
+    description: "Grand massif arboré urbain de Rennes (bois feuillus et prairies boisées des Gayeulles)."
+  "Plans d'eau (Étangs d'Apigné / Vilaine)":
+    short_label: "Plans d'eau"
+    category: "Eau"
+    lon: -1.7418
+    lat: 48.0938
+    buffer_m: 150
+    color: "#1f77b4"
+    description: "Plans d'eau ouverts en bordure de la Vilaine à l'ouest de la commune."
