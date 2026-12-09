@@ -1,4 +1,4 @@
-# Practical Lab – Computation and Analysis of Spectral Indices from Sentinel-2 Data
+# Practical Lab – Remote Sensing Indices with Sentinel-2
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Sentinel-2 L2A](https://img.shields.io/badge/Sentinel--2-L2A%20(STAC)-green.svg)](https://planetarycomputer.microsoft.com/)
