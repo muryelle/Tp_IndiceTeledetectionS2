@@ -326,3 +326,13 @@ Outputs are automatically exported to `outputs/` (isolated by subfolder accordin
 * **PROJ/GDAL conflicts on Windows (PostGIS / QGIS / Conda)**: [`scripts/__init__.py`](./scripts/__init__.py) automatically configures `PROJ_DATA`, `GDAL_DATA`, and `Library/bin` before importing `geopandas` and `rasterio`.
 * **Editing scripts during a Jupyter session**: `%autoreload 2` is enabled in Section `1.1`; after major environment changes, simply restart the kernel (*Restart Kernel*).
 * The **5 questions in Section 8** (including the exploratory multi-index threshold classification exercise) provide a ready-to-use analysis report framework.
+
+## Authors
+
+- **Murielle HOUNGAN**
+
+## Contributing
+
+Contributions are welcome! Feel free to open an issue or submit a pull request.
+
+## License
